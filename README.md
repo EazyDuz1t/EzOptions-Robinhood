@@ -10,6 +10,8 @@ A real-time **gamma exposure (GEX)** and options Greeks dashboard for **Robinhoo
   </a>
 </div>
 
+![EzOptions-Robinhood dashboard: SPY price chart, exposure by strike, options chain](docs/dashboard.png)
+
 ## What is gamma exposure (GEX)?
 
 Market makers hedge the options they sell by trading the underlying. Gamma exposure estimates how much hedging a move in price would force on them, strike by strike:
@@ -103,15 +105,11 @@ Tokens are stored at `~/.ezoptions-robinhood/oauth.json` (never commit it). Opti
 - Top exposure levels (GEX, DEX, vanna, charm and more) and expected move as price lines
 - Historical level bubbles for the session, plus technical indicators and drawing tools
 
-![Price chart with vanna levels and historical level bubbles](https://i.imgur.com/8qGUMjr.png)
-
 ### Exposure Charts
 - **Gamma Exposure**: where market maker hedging dampens or amplifies moves
 - **Delta Exposure**: directional exposure by strike
 - **Vanna Exposure**: volatility-price cross-sensitivity
 - **Charm, Speed, Vomma and Color**: higher-order Greek exposures
-
-![Delta, vanna, charm and color exposure by strike](https://i.imgur.com/1mjIyGH.png)
 
 ### Exposure Heatmap
 - Exposure by strike and expiration, with the largest cell of each expiry highlighted
@@ -120,8 +118,6 @@ Tokens are stored at `~/.ezoptions-robinhood/oauth.json` (never commit it). Opti
 - Today's positions re-priced across a grid of prices and times through the session close, so you can see where exposure builds or flips as price moves and time passes
 - Peak, trough and zero-flip lines, with live candles on top
 - Past columns come from what was recorded at the time, not repainted with hindsight
-
-![Charm exposure surface with zero-flip, peak and trough lines and live candles](https://i.imgur.com/ck3OKDq.png)
 
 ### Historical Bubble Levels
 - Exposure levels recorded about once a minute through the session
@@ -137,8 +133,6 @@ Tokens are stored at `~/.ezoptions-robinhood/oauth.json` (never commit it). Opti
 - One sortable table per expiry
 - Bid/ask/last, volume, open interest and implied volatility
 - Spot-price divider and expected-move edges
-
-![Options chain with volume bars, spot divider and expected-move edges](https://i.imgur.com/NBXG3p3.png)
 
 ## Configuration Options
 
