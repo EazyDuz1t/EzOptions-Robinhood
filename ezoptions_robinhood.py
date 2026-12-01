@@ -890,6 +890,13 @@ class UnsupportedTicker(ValueError):
     """Ticker the Robinhood MCP cannot serve (futures)."""
 
 
+def reject_futures(ticker):
+    """Raise UnsupportedTicker for futures symbols; call only at request entry points."""
+    if ticker and ticker.startswith('/'):
+        raise UnsupportedTicker("Futures tickers aren't available through Robinhood MCP. Use SPX, NDX or RUT instead.")
+    return ticker
+
+
 @app.errorhandler(UnsupportedTicker)
 def _unsupported_ticker(e):
     return jsonify({'error': str(e)}), 400
@@ -901,7 +908,7 @@ def format_ticker(ticker):
         return ""
     ticker = ticker.upper()
     if ticker.startswith('/'):
-        raise UnsupportedTicker("Futures tickers aren't available through Robinhood MCP. Use SPX, NDX or RUT instead.")
+        return ticker  # futures are rejected at the entry points by reject_futures()
     elif ticker in ['SPX', '$SPX']:
         return '$SPX'  # Return $SPX for API calls
     elif ticker in ['NDX', '$NDX']:
@@ -16996,7 +17003,7 @@ def favicon():
 @app.route('/expirations/<ticker>')
 def get_expirations(ticker=None):
     try:
-        ticker = format_ticker(request.args.get('ticker', ticker))
+        ticker = reject_futures(format_ticker(request.args.get('ticker', ticker)))
         expirations = get_option_expirations(ticker)
         return jsonify(expirations)
     except Exception as e:
@@ -17019,7 +17026,9 @@ def build_update_payload(data):
     ticker = data.get('ticker')
     expiry = data.get('expiry')  # This can now be a list or single value
     
-    ticker = format_ticker(ticker) 
+    ticker = format_ticker(ticker)
+    if ticker.startswith('/'):
+        return {'error': "Futures tickers aren't available through Robinhood MCP. Use SPX, NDX or RUT instead."}, 400
     if not ticker or not expiry:
         return {'error': 'Missing ticker or expiry'}, 400
     
@@ -17686,7 +17695,7 @@ def update_price():
     data = request.get_json()
     ticker = data.get('ticker')
     expiry = data.get('expiry')
-    ticker = format_ticker(ticker)
+    ticker = reject_futures(format_ticker(ticker))
     if not ticker:
         return jsonify({'error': 'Missing ticker'}), 400
     try:
@@ -17824,7 +17833,7 @@ def price_stream(ticker=None):
     The frontend connects here via EventSource; the backend pushes completed 1-min
     candles and the latest price, polled from the Robinhood MCP every EZOPTIONS_POLL_SEC.
     """
-    ticker = format_ticker(request.args.get('ticker', ticker))
+    ticker = reject_futures(format_ticker(request.args.get('ticker', ticker)))
     if not ticker:
         return jsonify({'error': 'Missing ticker'}), 400
     # Composite tickers aren't real stream symbols; stream their base instrument instead

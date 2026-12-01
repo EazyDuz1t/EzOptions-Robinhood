@@ -177,6 +177,7 @@ The application uses SQLite to store historical bubble levels data:
 
 ## Troubleshooting
 
+- **Browser tab can't connect to localhost during login (common on WSL)**: copy the full `http://localhost:8765/callback?code=...` URL from the address bar and paste it into the terminal running the app.
 - **Port 8765 busy during login**: set `RH_OAUTH_PORT` to a free port.
 - **"Robinhood MCP not connected"**: run `python rh_mcp.py login`, then restart the app.
 - **Login loop**: run `python rh_mcp.py logout`, then rerun.

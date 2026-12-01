@@ -164,6 +164,21 @@ class RobinhoodMCP:
 
         t = threading.Thread(target=serve, daemon=True)
         t.start()
+
+        if sys.stdin is not None and sys.stdin.isatty():
+            # WSL/remote setups often can't reach the listener: accept the pasted redirect URL too.
+            print("If the browser tab can't connect to localhost, paste the full callback URL here and press Enter:")
+
+            def paste():
+                try:
+                    line = sys.stdin.readline().strip()
+                except Exception:
+                    return
+                if "code=" in line and not done.is_set():
+                    result.update({k: v[0] for k, v in parse_qs(urlparse(line).query).items()})
+                    done.set()
+
+            threading.Thread(target=paste, daemon=True).start()
         try:
             await asyncio.to_thread(t.join, 305)
         finally:

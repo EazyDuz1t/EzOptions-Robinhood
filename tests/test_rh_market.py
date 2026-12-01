@@ -101,3 +101,12 @@ def test_index_quote():
 def test_allowlist():
     with pytest.raises(RobinhoodMCPError):
         RobinhoodMCP().call("place_equity_order", {})
+
+
+def test_parse_call_tool_result():
+    from mcp.types import CallToolResult, TextContent
+    ok = CallToolResult(content=[TextContent(type="text", text='{"data": {"x": "a\tb"}, "guide": "g"}')])
+    assert RobinhoodMCP._parse("get_indexes", ok) == {"x": "a\tb"}
+    bad = CallToolResult(content=[TextContent(type="text", text="rate limited")], is_error=True)
+    with pytest.raises(RobinhoodMCPError, match="rate limited"):
+        RobinhoodMCP._parse("get_indexes", bad)
