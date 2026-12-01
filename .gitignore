@@ -1,0 +1,9 @@
+options_data.db
+*.env
+.env
+tokens.json
+settings.json
+.venv/
+*.db
+__pycache__/
+.ezoptions-robinhood/
